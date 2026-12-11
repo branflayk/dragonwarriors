@@ -1,10 +1,11 @@
-import csv
-
-with open('base_values.csv',mode='r',newline='') as base_file:
-    bases_d = csv.DictReader(base_file)
-    bases = list(bases_d)
-
-profs = [b['profession'] for b in bases]
+bases = {'Assassin':{'hp': 5, 'attack': 13, 'defence': 5, 'mattack': 0, 'mdefence': 3, 'evasion': 5, 'stealth': 18, 'perception': 8}, 
+'Barbarian':{'hp': 9, 'attack': 14, 'defence': 6, 'mattack': 0, 'mdefence': 3, 'evasion': 5, 'stealth': 13, 'perception': 5}, 
+'Elementalist':{'hp': 4, 'attack': 11, 'defence': 5, 'mattack': 15, 'mdefence': 5, 'evasion': 3, 'stealth': 13, 'perception': 5}, 
+'Knight':{'hp': 7, 'attack': 13, 'defence': 7, 'mattack': 0, 'mdefence': 3, 'evasion': 4, 'stealth': 13, 'perception': 5}, 
+'Mystic':{'hp': 5, 'attack': 12, 'defence': 6, 'mattack': 14, 'mdefence': 4, 'evasion': 3, 'stealth': 14, 'perception': 6}, 
+'Sorcerer':{'hp': 4, 'attack': 11, 'defence': 5, 'mattack': 15, 'mdefence': 5, 'evasion': 3, 'stealth': 13, 'perception': 5}, 
+'Warlock':{'hp': 5, 'attack': 12, 'defence': 5, 'mattack': 12, 'mdefence': 4, 'evasion': 3, 'stealth': 13, 'perception': 5}}
+profs = list(bases.keys())
 chars = ['STR','REF','INT','PSY','LOO']
 stats = ['hp','attack','defence','mattack','mdefence',
          'evasion','stealth','perception']
@@ -23,28 +24,26 @@ mins = {'Sorcerer':{'INT':9,'PSY':9},
     'Warlock':{'INT':11,'PSY':9},
     'Assassin':{'REF':12,'INT':9,'PSY':9}}
 
-for row in bases:
-    for s in stats:
-        row[s] = int(row[s])
-
-def update_base(base_line,data):
-    #print('p=',profession,'d=',data)
-    print('updating ',base_line) #['profession'])
-    for k,v in player.items():
+def update_base(job,base_line,data):
+    # player stats match profession min reqs?
+    if job in mins:
+        res=[data[k]>=v for k,v in mins[prof].items()]
+        print(res)
+    for k,v in data.items(): 
         if k in effects:
             idx = indices[v]
             fx = dict(zip(mod_chars[k],effects[k][idx]))
-            print(fx)
             for fk,fv in fx.items():
-                player['profession'][base_line['profession']][fk]+=fv
-                print(player)
+                base_line[fk]+=fv
 
 # ======== MAIN PROGRAM =========
-rolls = [17,18,11,10,7] # for testing, LATER=input list 
-prof = 0 #index of assassin, LATER=work through each entry in profs list
+rolls = [17,6,11,10,7] # for testing, LATER=input list 
 player = dict(zip(chars,rolls))
-print('=== BASE VALUES ===')
-for k,v in bases[prof].items():
-    print(f'{k:14} = {v:2}')
-update_base(bases[prof],player)
-# need to pass the roll & what char it is for?
+for k,v in player.items():
+    print(f'{k:2} : {v}')
+print('\n\t\t',end='')
+print('\t'.join(s[:2].upper() for s in stats))
+for prof in profs:
+    update_base(prof,bases[prof],player)
+    print(f'{prof:16}',end='')
+    print('\t'.join(f'{x:2}' for x in bases[prof].values()))
