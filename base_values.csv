@@ -1,0 +1,8 @@
+profession,hp,attack,defence,mattack,mdefence,evasion,stealth,perception
+Assassin,5,13,5,0,3,5,18,8
+Barbarian,9,14,6,0,3,5,13,5
+Elementalist,4,11,5,15,5,3,13,5
+Knight,7,13,7,0,3,4,13,5
+Mystic,5,12,6,14,4,3,14,6
+Sorcerer,4,11,5,15,5,3,13,5
+Warlock,5,12,5,12,4,3,13,5
