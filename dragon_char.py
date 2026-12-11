@@ -24,26 +24,57 @@ mins = {'Sorcerer':{'INT':9,'PSY':9},
     'Warlock':{'INT':11,'PSY':9},
     'Assassin':{'REF':12,'INT':9,'PSY':9}}
 
-def update_base(job,base_line,data):
+def valid_stats(job,base_line,data):
     # player stats match profession min reqs?
+    valid = True
     if job in mins:
-        res=[data[k]>=v for k,v in mins[prof].items()]
-        print(res)
+        res = [data[k] >= v for k,v in mins[job].items()]
+        if not(all(res)):
+            valid = False
+    return valid
+
+def update_base(job,base_line,data):
     for k,v in data.items(): 
         if k in effects:
             idx = indices[v]
             fx = dict(zip(mod_chars[k],effects[k][idx]))
             for fk,fv in fx.items():
-                base_line[fk]+=fv
+                base_line[fk] += fv
 
+def show_table(v,n):
+    for row in v:
+        print(row)
+    for row in n:
+        print(row)
+        
 # ======== MAIN PROGRAM =========
-rolls = [17,6,11,10,7] # for testing, LATER=input list 
-player = dict(zip(chars,rolls))
-for k,v in player.items():
-    print(f'{k:2} : {v}')
-print('\n\t\t',end='')
-print('\t'.join(s[:2].upper() for s in stats))
-for prof in profs:
-    update_base(prof,bases[prof],player)
-    print(f'{prof:16}',end='')
-    print('\t'.join(f'{x:2}' for x in bases[prof].values()))
+def main():
+    running = True
+    while running:
+        print('Enter FIVE dice rolls, separated by commas')
+        rolls = list(map(int,input('Rolls: ').split(',')))
+        player = dict(zip(chars,rolls))
+        cans = []
+        cants = []
+        print('** CHARACTERISTICS **')
+        for k,v in player.items():
+            print(f'{k} : {v:2}')
+        print('\n\t\t',end='')
+        print('\t'.join(s[:2].upper() for s in stats))
+        for prof in profs:
+            tmp = ''
+            if valid_stats(prof,bases[prof],player):
+                update_base(prof,bases[prof],player)
+                tmp += f'{prof:16}'
+                tmp += '\t'.join(f'{x:2}' for x in bases[prof].values())
+                cans.append(tmp)
+            else:
+                cants.append(f'{prof:16} \t\t-- REQUIREMENTS NOT MET --')
+        show_table(cans,cants)
+        rerun = input('Run again? ')
+        if rerun[0].upper() != 'Y':
+            running = False
+
+if __name__ == '__main__':
+    main()
+    
