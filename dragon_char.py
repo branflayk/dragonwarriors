@@ -1,54 +1,50 @@
-# show different options for character based on dice rolls
 import csv
-import random
 
-ATK,DFN,MAT,MDF,EVA,STL,PER = range(7)
-professions = ['Assassin', 'Barbarian', 'Elementalist',
-               'Knight', 'Mystic', 'Sorcerer', 'Warlock']
-stats = ['STR','REF','INT','PSY','LOO']
+with open('base_values.csv',mode='r',newline='') as base_file:
+    bases_d = csv.DictReader(base_file)
+    bases = list(bases_d)
+
+profs = [b['profession'] for b in bases]
+chars = ['STR','REF','INT','PSY','LOO']
+stats = ['hp','attack','defence','mattack','mdefence',
+         'evasion','stealth','perception']
+mod_chars = {'STR':['attack','defence'],
+             'REF':['attack','defence','evasion','stealth'],
+             'INT':['attack','defence','mattack','mdefence'],
+             'PSY':['mdefence','perception','mattack']}
 effects = {'STR':[[-2,-1],[-1,0],[0,0],[1,0],[2,1]],
            'REF':[[-1,-2,-2,-1],[0,-1,-1,0],[0,0,0,0],[0,1,1,0],[1,2,2,1]],
-           'INT':[[-1,-1,-1,-1],[0,0,0,0],[0,0,0,0],[1,1,1,1]],
+           'INT':[[-1,-1,-1,-1],[0,0,0,0],[0,0,0,0],[0,0,0,0],[1,1,1,1]],
            'PSY':[[-2,-1,0],[-1,0,0],[0,0,0],[1,0,1],[2,1,2]]}
-ranges = [[3,4,5],[6,7,8],[9,10,11,12],[13,14,15],[16,17,18]]
-bases = {}
+indices = [0,0,0,0,0,0,1,1,1,2,2,2,2,3,3,3,4,4,4]
+mins = {'Sorcerer':{'INT':9,'PSY':9},
+    'Mystic':{'PSY':9},
+    'Elementalist':{'INT':9,'PSY':9},
+    'Warlock':{'INT':11,'PSY':9},
+    'Assassin':{'REF':12,'INT':9,'PSY':9}}
 
-with open('base_values.csv',newline='') as base_file:
-    reader = csv.reader(base_file)
-    for idx,row in enumerate(reader):
-        if idx>0:
-            print(row)
-            key = row[0]
-            bases[key] = {}
-            bases[key]['hp'] = int(row[1])
-            bases[key]['stats'] = list(map(int,row[2::]))
+for row in bases:
+    for s in stats:
+        row[s] = int(row[s])
 
-##rolls = list(
-##    map(int,
-##        input("Enter numbers: ")
-##        .split()
-##        )
-##    )
-            
-# for testing
-rolls = [17,18,11,10,7]
-prof = 0 # idx of assassin profession
+def update_base(base_line,data):
+    #print('p=',profession,'d=',data)
+    print('updating ',base_line) #['profession'])
+    for k,v in player.items():
+        if k in effects:
+            idx = indices[v]
+            fx = dict(zip(mod_chars[k],effects[k][idx]))
+            print(fx)
+            for fk,fv in fx.items():
+                player['profession'][base_line['profession']][fk]+=fv
+                print(player)
+
+# ======== MAIN PROGRAM =========
+rolls = [17,18,11,10,7] # for testing, LATER=input list 
+prof = 0 #index of assassin, LATER=work through each entry in profs list
+player = dict(zip(chars,rolls))
 print('=== BASE VALUES ===')
-print(bases[professions[prof]])
-print(f"HP  = 1d6 + {bases[professions[prof]]['hp']}")
-for idx,roll in enumerate(rolls):
-    print(f'{stats[idx]} = {roll}')
-    rng_idx = [(i,v.index(roll)) for i,v in enumerate(ranges) if roll in v][0][0]
-    indices = []
-    match stats[idx]:
-        case 'STR':
-            indices = [ATK,DFN]
-        case 'REF':
-            indices = [ATK,DFN,EVA,STL]
-        case 'INT':
-            indices = [ATK,DFN,MAT,MDF]
-        case 'PSY':
-            indices = [MDF,PER,MAT]
-    for x,i in enumerate(indices):
-        bases[professions[prof]]['stats'][i] += effects[stats[idx]][rng_idx][x]
-        print("i=",i,bases[professions[prof]]['stats'])
+for k,v in bases[prof].items():
+    print(f'{k:14} = {v:2}')
+update_base(bases[prof],player)
+# need to pass the roll & what char it is for?
