@@ -17,6 +17,7 @@ effects = {'STR':[[-2,-1],[-1,0],[0,0],[1,0],[2,1]],
            'REF':[[-1,-2,-2,-1],[0,-1,-1,0],[0,0,0,0],[0,1,1,0],[1,2,2,1]],
            'INT':[[-1,-1,-1,-1],[0,0,0,0],[0,0,0,0],[0,0,0,0],[1,1,1,1]],
            'PSY':[[-2,-1,0],[-1,0,0],[0,0,0],[1,0,1],[2,1,2]]}
+encs = [6,8,10,12,14]
 indices = [0,0,0,0,0,0,1,1,1,2,2,2,2,3,3,3,4,4,4]
 mins = {'Sorcerer':{'INT':9,'PSY':9},
     'Mystic':{'PSY':9},
@@ -59,6 +60,8 @@ def main():
         print('** CHARACTERISTICS **')
         for k,v in player.items():
             print(f'{k} : {v:2}')
+        enc_max = encs[indices[player['STR']]]
+        print(f'\nEncumberance limit : {enc_max} items')
         print('\n\t\t',end='')
         print('\t'.join(s[:2].upper() for s in stats))
         for prof in profs:
